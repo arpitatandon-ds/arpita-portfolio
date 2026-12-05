@@ -34,7 +34,7 @@ const projects = [
       "Downloadable PDF report",
     ],
     repo: "https://github.com/arpitatandon-ds/Diabetic_Predictive_Model",
-    demo: "https://diabetic-predictive-model.vercel.app/",
+    demo: "https://diabetic-predictive-model-c1ho-one.vercel.app/",
   },
   {
     title: "Flood Risk Prediction System",
