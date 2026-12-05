@@ -17,12 +17,26 @@ import {
   SiJupyter,
   SiStreamlit,
 } from "react-icons/si";
-import { FaChartBar, FaDatabase, FaBrain, FaCode, FaCss3Alt, FaJava } from "react-icons/fa";
+import { FaChartBar, FaCss3Alt, FaJava } from "react-icons/fa";
+import {
+  Brain,
+  BarChart3,
+  Code2,
+  Database,
+  Globe,
+  Network,
+  PieChart,
+  Server,
+  Sigma,
+  Terminal,
+  Wrench,
+} from "lucide-react";
 
 const categories = [
   {
     title: "Programming Languages",
-    accent: "#ec4ecb",
+    icon: Code2,
+    accent: "#00f5d4",
     skills: [
       { name: "Python", icon: SiPython },
       { name: "Java", icon: FaJava },
@@ -31,48 +45,53 @@ const categories = [
     ],
   },
   {
-    title: "AI/ML Frameworks",
-    accent: "#ec4ecb",
+    title: "AI / ML",
+    icon: Brain,
+    accent: "#a78bfa",
     skills: [
       { name: "NumPy", icon: SiNumpy },
       { name: "Pandas", icon: SiPandas },
       { name: "Scikit-learn", icon: SiScikitlearn },
-      { name: "Machine Learning", icon: FaBrain },
+      { name: "Machine Learning", icon: Brain },
     ],
   },
   {
     title: "Data & Visualization",
-    accent: "#ec4ecb",
+    icon: BarChart3,
+    accent: "#fbbf24",
     skills: [
       { name: "Power BI", icon: FaChartBar },
-      { name: "Data Visualization", icon: FaChartBar },
-      { name: "Statistics", icon: FaDatabase },
-      { name: "Database Management", icon: FaDatabase },
+      { name: "Data Visualization", icon: PieChart },
+      { name: "Statistics", icon: Sigma },
+      { name: "Database Management", icon: Database },
     ],
   },
   {
     title: "Tools & Platforms",
-    accent: "#ec4ecb",
+    icon: Wrench,
+    accent: "#60a5fa",
     skills: [
       { name: "Git & GitHub", icon: SiGithub },
       { name: "Jupyter Notebook", icon: SiJupyter },
       { name: "Streamlit", icon: SiStreamlit },
-      { name: "VS Code", icon: FaCode },
+      { name: "VS Code", icon: Terminal },
     ],
   },
   {
     title: "Backend Development",
-    accent: "#ec4ecb",
+    icon: Server,
+    accent: "#34d399",
     skills: [
       { name: "Django", icon: SiDjango },
       { name: "Flask", icon: SiFlask },
       { name: "FastAPI", icon: SiFastapi },
-      { name: "REST APIs", icon: FaCode },
+      { name: "REST APIs", icon: Network },
     ],
   },
   {
     title: "Web Technologies",
-    accent: "#ec4ecb",
+    icon: Globe,
+    accent: "#f472b6",
     skills: [
       { name: "HTML", icon: SiHtml5 },
       { name: "CSS", icon: FaCss3Alt },
@@ -82,6 +101,26 @@ const categories = [
     ],
   },
 ];
+
+// Core stack shown in the scrolling strip (looked up by name from above)
+const CORE = [
+  "Python",
+  "Pandas",
+  "NumPy",
+  "Scikit-learn",
+  "SQL",
+  "Power BI",
+  "Django",
+  "FastAPI",
+  "React",
+  "Streamlit",
+  "Git & GitHub",
+];
+const allSkills = categories.flatMap((c) =>
+  c.skills.map((s) => ({ ...s, accent: c.accent }))
+);
+const coreSkills = CORE.map((name) => allSkills.find((s) => s.name === name));
+const totalSkills = allSkills.length;
 
 const Skills = () => {
   return (
@@ -97,41 +136,69 @@ const Skills = () => {
           <p className="skills-eyebrow">MY TECH STACK</p>
           <h2>Technologies I Work With</h2>
           <p className="skills-subtitle">
-            Tools and technologies I use to turn ideas into intelligent solutions.
+            {totalSkills} tools across AI, data and web, used to turn ideas into
+            intelligent solutions.
           </p>
         </motion.div>
 
-        <div className="skills-grid">
-          {categories.map((category, index) => (
-            <motion.article
-              className="skills-card"
-              key={category.title}
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: (index % 2) * 0.08 }}
-              viewport={{ once: true, amount: 0.15 }}
-            >
-              <h3>{category.title}</h3>
+        {/* Scrolling strip of the core stack */}
+        <div className="skills-marquee" aria-label="Core technologies">
+          <div className="skills-marquee-track">
+            {[...coreSkills, ...coreSkills].map(({ name, icon: Icon, accent }, i) => (
+              <span
+                className="marquee-pill"
+                key={`${name}-${i}`}
+                style={{ "--accent": accent }}
+                aria-hidden={i >= coreSkills.length}
+              >
+                <Icon />
+                {name}
+              </span>
+            ))}
+          </div>
+        </div>
 
-              <div className="skills-list">
-                {category.skills.map(({ name, icon: Icon }, skillIndex) => (
-                  <motion.div
-                    className="skill-chip"
-                    key={name}
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: skillIndex * 0.04 }}
-                    viewport={{ once: true }}
-                  >
-                    <span className="skill-icon" aria-hidden="true">
-                      <Icon />
-                    </span>
-                    <span className="skill-name">{name}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.article>
-          ))}
+        <div className="skills-grid">
+          {categories.map((category, index) => {
+            const HeaderIcon = category.icon;
+            return (
+              <motion.article
+                className="skills-card"
+                key={category.title}
+                style={{ "--accent": category.accent }}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: (index % 2) * 0.08 }}
+                viewport={{ once: true, amount: 0.15 }}
+              >
+                <header className="skills-card-head">
+                  <span className="skills-card-icon">
+                    <HeaderIcon size={18} />
+                  </span>
+                  <h3>{category.title}</h3>
+                  <span className="skills-card-count">{category.skills.length}</span>
+                </header>
+
+                <div className="skills-tiles">
+                  {category.skills.map(({ name, icon: Icon }, skillIndex) => (
+                    <motion.div
+                      className="skill-tile"
+                      key={name}
+                      initial={{ opacity: 0, y: 8 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: skillIndex * 0.05 }}
+                      viewport={{ once: true }}
+                    >
+                      <span className="skill-icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span className="skill-name">{name}</span>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.article>
+            );
+          })}
         </div>
       </div>
 
@@ -141,25 +208,16 @@ const Skills = () => {
           width: 100%;
           box-sizing: border-box;
           overflow: hidden;
-          padding: 2rem 1.5rem;
+          padding: clamp(2.5rem, 5vw, 4rem) 1.5rem;
           color: #f5f7f8;
           background:
             radial-gradient(ellipse at 12% 12%, rgba(0, 245, 212, 0.07), transparent 38%),
             radial-gradient(ellipse at 88% 85%, rgba(99, 102, 241, 0.07), transparent 36%),
             #0C0C0C;
         }
+        .skills-container { width: 100%; max-width: 1080px; margin: 0 auto; }
 
-        .skills-container {
-          width: 100%;
-          max-width: 1080px;
-          margin: 0 auto;
-        }
-
-        .skills-heading {
-          margin-bottom: 1.25rem;
-          text-align: center;
-        }
-
+        .skills-heading { margin-bottom: 1.75rem; text-align: center; }
         .skills-eyebrow {
           margin: 0 0 0.65rem;
           color: #00f5d4;
@@ -168,7 +226,6 @@ const Skills = () => {
           letter-spacing: 0.28em;
           text-transform: uppercase;
         }
-
         .skills-heading h2 {
           margin: 0;
           color: #f8fafc;
@@ -176,7 +233,6 @@ const Skills = () => {
           font-weight: 800;
           line-height: 1.2;
         }
-
         .skills-subtitle {
           max-width: 600px;
           margin: 0.8rem auto 0;
@@ -185,87 +241,155 @@ const Skills = () => {
           line-height: 1.7;
         }
 
+        /* ---------- scrolling strip ---------- */
+        .skills-marquee {
+          position: relative;
+          margin: 0 0 1.75rem;
+          padding: 0.2rem 0;
+          overflow: hidden;
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+        }
+        .skills-marquee-track {
+          display: flex;
+          width: max-content;
+          gap: 0.75rem;
+          animation: skills-scroll 38s linear infinite;
+        }
+        .skills-marquee:hover .skills-marquee-track { animation-play-state: paused; }
+        .marquee-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.55rem 1rem;
+          color: #e5e7eb;
+          font-size: 0.85rem;
+          font-weight: 600;
+          white-space: nowrap;
+          border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+          border-radius: 9999px;
+          background: color-mix(in srgb, var(--accent) 8%, #0b1010);
+        }
+        .marquee-pill svg { color: var(--accent); font-size: 1rem; }
+        @keyframes skills-scroll {
+          from { transform: translateX(0); }
+          to   { transform: translateX(calc(-50% - 0.375rem)); }
+        }
+
+        /* ---------- category cards ---------- */
         .skills-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 1.2rem;
         }
-
         .skills-card {
+          position: relative;
           min-width: 0;
-          padding: 1.4rem;
-          border: 1px solid rgba(0, 245, 212, 0.16);
+          padding: 1.3rem 1.3rem 1.4rem;
+          border: 1px solid rgba(255,255,255,0.07);
           border-radius: 1rem;
-          background: linear-gradient(145deg, rgba(19, 22, 24, 0.96), rgba(12, 12, 12, 0.96));
-          box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+          background:
+            radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%),
+            linear-gradient(145deg, rgba(19,22,24,0.96), rgba(12,12,12,0.96));
+          box-shadow: 0 12px 34px rgba(0,0,0,0.2);
           transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
         }
-
+        .skills-card::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 1.3rem;
+          width: 3rem;
+          height: 2px;
+          border-radius: 2px;
+          background: var(--accent);
+          box-shadow: 0 0 14px var(--accent);
+        }
         .skills-card:hover {
           transform: translateY(-4px);
-          border-color: rgba(0, 245, 212, 0.48);
-          box-shadow: 0 14px 34px rgba(0, 245, 212, 0.07);
+          border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+          box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 12%, transparent);
         }
 
-        .skills-card h3 {
-          margin: 0 0 1.15rem;
-          color: #f5f7f8;
-          font-size: 0.95rem;
-          font-weight: 700;
-          letter-spacing: 0.01em;
-        }
-
-        .skills-list {
+        .skills-card-head {
           display: flex;
-          flex-wrap: wrap;
-          gap: 0.65rem;
+          align-items: center;
+          gap: 0.7rem;
+          margin-bottom: 1.1rem;
         }
-
-        .skill-chip {
+        .skills-card-icon {
           display: inline-flex;
           align-items: center;
-          gap: 0.55rem;
-          max-width: 100%;
-          padding: 0.65rem 0.8rem;
-          border: 1px solid rgba(148, 163, 184, 0.17);
-          border-radius: 0.7rem;
-          background: rgba(255, 255, 255, 0.025);
+          justify-content: center;
+          width: 34px;
+          height: 34px;
+          color: var(--accent);
+          border-radius: 10px;
+          background: color-mix(in srgb, var(--accent) 12%, transparent);
+          border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+        }
+        .skills-card h3 {
+          flex: 1;
+          margin: 0;
+          color: #f5f7f8;
+          font-size: 0.98rem;
+          font-weight: 700;
+        }
+        .skills-card-count {
+          color: var(--accent);
+          font-family: monospace;
+          font-size: 0.75rem;
+          opacity: 0.85;
+        }
+
+        .skills-tiles {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+          gap: 0.65rem;
+        }
+        .skill-tile {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          min-height: 82px;
+          padding: 0.8rem 0.5rem;
+          text-align: center;
+          border: 1px solid rgba(148,163,184,0.14);
+          border-radius: 0.8rem;
+          background: rgba(255,255,255,0.025);
           color: #d4d4d8;
           transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, color 0.25s ease;
         }
-
-        .skill-chip:hover {
+        .skill-tile:hover {
           transform: translateY(-3px);
-          border-color: rgba(0, 245, 212, 0.5);
-          background: rgba(0, 245, 212, 0.07);
-          color: #ffffff;
+          border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+          background: color-mix(in srgb, var(--accent) 9%, transparent);
+          color: #fff;
         }
-
         .skill-icon {
           display: inline-flex;
-          flex: 0 0 auto;
-          align-items: center;
-          justify-content: center;
-          color: #00f5d4;
-          font-size: 1rem;
+          color: var(--accent);
+          font-size: 1.5rem;
+          line-height: 1;
         }
-
         .skill-name {
-          overflow-wrap: anywhere;
-          font-size: 0.82rem;
+          font-size: 0.76rem;
           font-weight: 500;
           line-height: 1.3;
+          overflow-wrap: anywhere;
         }
 
         @media (max-width: 680px) {
-          .skills-section { padding: 1.5rem 1.1rem; }
+          .skills-section { padding: 2rem 1.1rem; }
           .skills-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-          .skills-card { padding: 1.2rem; }
-          .skills-heading { margin-bottom: 1rem; }
+          .skills-tiles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .skills-card, .skill-chip { transition: none !important; }
+          .skills-marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+          .skills-card, .skill-tile { transition: none !important; }
         }
       `}</style>
     </section>

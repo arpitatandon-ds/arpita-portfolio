@@ -2,58 +2,51 @@ import { motion } from "framer-motion";
 import XTechnica from "../assets/Certificates/X-Technica_Hackathon.jpg";
 import Padmavyuh from "../assets/Certificates/Padmavyuh_Hackathon.jpg";
 import RecentTech from "../assets/Certificates/RecentEmergingTechno_Volunteer.jpg";
-import Lakshagraha from "../assets/Certificates/Lakshagrah_Hackathon.jpg";
-import ReactTraining from "../assets/Certificates/ReactJs_Training.jpg";
-import PosterCompetition from "../assets/Certificates/Poster_Competition.jpg";
-import YogaVolunteer from "../assets/Certificates/YogaDay_Volunteer.jpg";
-import DrugAbuse from "../assets/Certificates/DrugAbusePoster_Competition.jpg";
+import Lakshagraha from "../assets/Certificates/Lakshagrah_Hackathon.jpeg";
+import PosterCompetition from "../assets/Certificates/Poster_Competition.jpeg";
+import DrugAbuse from "../assets/Certificates/DrugAbusePoster_Competition.jpeg";
 
 const achievements = [
   {
+    tag: "Hackathon",
     title: "X Technica Hackathon",
     organization: "IEEE Student Chapter, DBUU",
-    role: "Certificate of Participation · September 2024",
-    certificateUrl: XTechnica,  },
+    role: "Participant · Hackathon, speaker session & hands-on · 7–8 September 2024",
+    certificateUrl: XTechnica,
+  },
   {
+    tag: "Hackathon",
     title: "Padmavyuh Hackathon 3.0",
-    organization: "DBUU",
-    role: "Certificate of Participation · October 2024",
+    organization: "Dept. of CSE with CSI Student Chapter & IIC, DBUU",
+    role: "Participant · 14–15 October 2024",
     certificateUrl: Padmavyuh,
   },
   {
-    title: "International Symposium — Recent Trends in Emerging Technologies 4.0",
-    organization: "DBUU",
-    role: "Student Participant · November 2024",
-    certificateUrl: RecentTech,
-  },
-  {
-    title: "Lakshagraha Hackathon 4.0",
-    organization: "DBUU",
-    role: "Certificate of Participation · April 2025",
+    tag: "Hackathon",
+    title: "Lakshagriha Hackathon 4.0",
+    organization: "Dept. of CSE, DBUU",
+    role: "Participant · Coding competition & model making · 17–18 April 2025",
     certificateUrl: Lakshagraha,
   },
   {
-    title: "React JS Training",
-    organization: "Dev Infotech",
-    role: "Training Completion Certificate · April–May 2024",
-    certificateUrl: ReactTraining,
+    tag: "Event",
+    title: "International Symposium — Recent Trends in Emerging Technologies 4.0",
+    organization: "Dept. of CSE, School of Engineering & Computing, DBUU",
+    role: "Student Volunteer · 22–23 November 2024",
+    certificateUrl: RecentTech,
   },
   {
-    title: "Poster Competition",
+    tag: "Award",
+    title: "Poster Competition — 3rd Position",
     organization: "Omkarananda Institute of Management & Technology",
-    role: "Third position in poster competition · 9 November 2023",
+    role: "Third position · 9 November 2023",
     certificateUrl: PosterCompetition,
   },
   {
-    title: "International Yoga Day — Student Volunteer",
+    tag: "Award",
+    title: "Campaign Against Drug Abuse & Illicit Trafficking",
     organization: "Omkarananda Institute of Management & Technology",
-    role: "Student Volunteer · 21 June 2023",
-    certificateUrl: YogaVolunteer,
-  },
-  {
-    title: "Drug Abuse and Illicit Trafficking — Poster Competition",
-    organization: "Omkarananda Institute of Management & Technology",
-    role: "Third position in poster-making competition",
+    role: "Volunteer · Third position in poster making",
     certificateUrl: DrugAbuse,
   },
 ];
@@ -88,7 +81,7 @@ const Achievements = () => {
               textTransform: "uppercase",
             }}
           >
-            Events, Training & Recognition
+            Hackathons, Events & Recognition
           </p>
           <h2 style={{ fontSize: "2.25rem", fontWeight: 800, color: "#fff", margin: 0 }}>
             Achievements<span style={{ color: "#00F5D4" }}>.</span>
@@ -128,7 +121,7 @@ const Achievements = () => {
               }}
             >
               <div style={{ color: "#00F5D4", fontSize: "0.75rem", fontFamily: "monospace", marginBottom: "0.8rem" }}>
-                {String(index + 1).padStart(2, "0")} / ACHIEVEMENT
+                {String(index + 1).padStart(2, "0")} / {item.tag.toUpperCase()}
               </div>
               <h3 style={{ color: "#fff", fontSize: "1.02rem", lineHeight: 1.5, margin: "0 0 0.45rem" }}>
                 {item.title}

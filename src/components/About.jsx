@@ -1,77 +1,67 @@
-
 import { motion } from "framer-motion";
-import {
-  FaCode,
-  FaDatabase,
-  FaCertificate,
-  FaProjectDiagram,
-} from "react-icons/fa";
+import { Brain, Code2, BarChart3 } from "lucide-react";
 import profileImg from "../assets/Arpita.png";
 
+const focus = [
+  {
+    icon: <Brain size={20} />,
+    title: "AI & Machine Learning",
+    text: "Prediction models and Streamlit apps built with Python and scikit-learn.",
+  },
+  {
+    icon: <Code2 size={20} />,
+    title: "Full-Stack Development",
+    text: "Web apps with Django, FastAPI and React JS, from database to UI.",
+  },
+  {
+    icon: <BarChart3 size={20} />,
+    title: "Data Analytics",
+    text: "Dashboards and insights with Power BI, Pandas and SQL.",
+  },
+];
+
+const roles = [
+  "AI Developer",
+  "Data Analyst",
+  "Python Developer",
+  "Backend Developer",
+];
+
+const facts = [
+  { number: "4", label: "Projects built" },
+  { number: "5", label: "Certificates" },
+  { number: "20+", label: "Technologies" },
+];
+
 const About = () => {
-  const stats = [
-    { icon: <FaProjectDiagram />, number: "5+", title: "Projects Completed" },
-    { icon: <FaCode />, number: "15+", title: "Technologies" },
-    { icon: <FaCertificate />, number: "10+", title: "Certifications" },
-    { icon: <FaDatabase />, number: "1+", title: "Years Learning" },
-  ];
-
-  const glassCard = {
-    backgroundColor: "rgba(11, 21, 20, 0.6)",
-    backdropFilter: "blur(12px)",
-    WebkitBackdropFilter: "blur(12px)",
-    border: "1px solid rgba(0, 245, 212, 0.15)",
-  };
-
   return (
-    <section
-      id="about"
-      style={{
-        position: "relative",
-        width: "100%",
-        boxSizing: "border-box",
-        padding: "clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem)",
-        backgroundColor: "#05080a",
-        overflow: "hidden",
-      }}
-    >
-      {/* Background Glow */}
-      <div
-        style={{
-          position: "absolute",
-          left: "2.5rem",
-          top: "5rem",
-          width: "18rem",
-          height: "18rem",
-          maxWidth: "80vw",
-          backgroundColor: "#00F5D4",
-          opacity: 0.1,
-          filter: "blur(150px)",
-          borderRadius: "50%",
-          pointerEvents: "none",
-        }}
-      />
+    <section id="about" className="about-section">
+      <div className="about-glow" />
 
       <div className="about-container">
-        {/* LEFT SIDE: Profile Image */}
+        {/* LEFT: photo cutout with spotlight */}
         <motion.div
-          className="about-image-column"
+          className="about-photo-column"
           initial={{ opacity: 0, x: -35 }}
           whileInView={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.7 }}
           viewport={{ once: true }}
         >
-          <div className="about-image-frame">
-            <div className="about-image-inner-border" />
-            <img
-              src={profileImg}
-              alt="Arpita's profile"
-              className="about-profile-image"
-            />
+          <div className="about-photo-card">
+            <div className="about-photo-spot" />
+            <div className="about-photo-clip">
+              <img
+                src={profileImg}
+                alt="Arpita Tandon"
+                className="about-photo"
+                draggable="false"
+              />
+            </div>
+
           </div>
         </motion.div>
 
-        {/* RIGHT SIDE: About Content */}
+        {/* RIGHT: content */}
         <motion.div
           className="about-content"
           initial={{ opacity: 0, x: 35 }}
@@ -83,50 +73,86 @@ const About = () => {
 
           <h2 className="about-heading">
             Building Intelligent Solutions With{" "}
-            <span className="about-gradient-text">
-              Data &amp; Technology
-            </span>
+            <span className="about-gradient-text">Data &amp; Technology</span>
           </h2>
 
           <p className="about-description">
-            I am a passionate Data Science student and Full Stack Developer
-            specializing in Machine Learning, Python, Data Analytics and
-            modern web technologies. I love transforming ideas into
-            intelligent, data-driven applications.
+            I'm an MCA graduate (Data Science &amp; AI) who enjoys turning data
+            into working products: machine learning apps, dashboards and
+            full-stack web applications.
+          </p>
+          <p className="about-description">
+            I learn by building. Hands-on training in Python, Data Structures
+            &amp; Algorithms in C and React JS, AWS and Power BI
+            certifications, and three hackathons at DBUU, where I also worked
+            as a Teaching Assistant. Now I'm looking for my first full-time
+            role to keep learning and ship real work.
           </p>
 
-          {/* STATS */}
-          <div className="about-stats">
-            {stats.map((item, index) => (
+          {/* What I do */}
+          <div className="about-focus">
+            {focus.map((item, index) => (
               <motion.div
                 key={item.title}
-                className="about-stat-card"
-                initial={{ opacity: 0, y: 15 }}
+                className="about-focus-card"
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.4,
-                  delay: index * 0.08,
-                }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
                 viewport={{ once: true }}
                 whileHover={{ y: -4 }}
-                style={glassCard}
               >
-                <div className="about-stat-top">
-                  <span className="about-stat-icon">{item.icon}</span>
-                  <h3>{item.number}</h3>
+                <span className="about-focus-icon">{item.icon}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
                 </div>
-
-                <p>{item.title}</p>
               </motion.div>
             ))}
           </div>
+
+          {/* Roles + quick numbers */}
+          <div className="about-roles" aria-label="Roles I am looking for">
+            <span className="about-roles-label">Open to roles</span>
+            {roles.map((role) => (
+              <span className="about-role-pill" key={role}>
+                {role}
+              </span>
+            ))}
+          </div>
+
+          <ul className="about-facts">
+            {facts.map((f) => (
+              <li key={f.label}>
+                <strong>{f.number}</strong>
+                <span>{f.label}</span>
+              </li>
+            ))}
+          </ul>
         </motion.div>
       </div>
 
       <style>{`
-        #about,
-        #about * {
+        .about-section {
+          position: relative;
+          width: 100%;
           box-sizing: border-box;
+          padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem);
+          background: #05080a;
+          overflow: hidden;
+        }
+        .about-section *, .about-section *::before, .about-section *::after {
+          box-sizing: border-box;
+        }
+        .about-glow {
+          position: absolute;
+          left: -4rem;
+          top: 4rem;
+          width: 28rem;
+          height: 28rem;
+          max-width: 90vw;
+          background: radial-gradient(circle, rgba(0,245,212,0.9), transparent 68%);
+          opacity: 0.08;
+          pointer-events: none;
         }
 
         .about-container {
@@ -135,267 +161,185 @@ const About = () => {
           max-width: 1152px;
           margin: 0 auto;
           display: grid;
-          grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-          gap: clamp(2rem, 5vw, 4rem);
+          grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+          gap: clamp(2rem, 5vw, 4.5rem);
           align-items: center;
         }
 
-        /* Profile image */
-        .about-image-column {
+        /* ---------- Photo ---------- */
+        .about-photo-column {
           display: flex;
-          align-items: center;
           justify-content: center;
-          min-width: 0;
+          padding-top: 2.5rem; /* room for the head that pops out of the card */
         }
-
-        .about-image-frame {
+        .about-photo-card {
           position: relative;
-          width: min(100%, 350px);
-          aspect-ratio: 1 / 1;
-          border-radius: 2rem;
-          background: rgba(11, 21, 20, 0.6);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          border: 1px solid rgba(0, 245, 212, 0.15);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 0 60px rgba(0, 245, 212, 0.18);
+          width: min(100%, 340px);
+          aspect-ratio: 4 / 5;
+          border-radius: 28px;
+          border: 1px solid rgba(0,245,212,0.3);
+          background:
+            linear-gradient(rgba(0,245,212,0.05) 1px, transparent 1px) 0 0 / 28px 28px,
+            linear-gradient(90deg, rgba(0,245,212,0.05) 1px, transparent 1px) 0 0 / 28px 28px,
+            linear-gradient(160deg, #0d1f1d 0%, #07100f 70%);
+          box-shadow: 0 0 60px rgba(0,245,212,0.16), inset 0 0 40px rgba(0,245,212,0.06);
         }
-
-        .about-image-inner-border {
+        .about-photo-spot {
           position: absolute;
-          inset: 7%;
-          border-radius: 1.5rem;
-          border: 1px solid rgba(0, 245, 212, 0.3);
+          inset: 0;
+          border-radius: inherit;
+          background: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(0,245,212,0.38), transparent 72%);
           pointer-events: none;
         }
-
-        .about-profile-image {
-          position: relative;
-          z-index: 1;
-          width: 80%;
-          height: 80%;
-          object-fit: cover;
-          object-position: center;
-          border-radius: 10%;
+        /* clips the bottom (rounded corners) but lets the head pop out on top */
+        .about-photo-clip {
+          position: absolute;
+          inset: 0;
+          clip-path: inset(-14% 0 0 0 round 0 0 28px 28px);
+        }
+        .about-photo {
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          height: 112%;
+          width: auto;
+          max-width: none;
+          transform: translateX(-50%);
+          filter: drop-shadow(0 0 18px rgba(0,245,212,0.28));
+          user-select: none;
         }
 
-        /* About content */
-        .about-content {
-          min-width: 0;
-          width: 100%;
-        }
+        /* ---------- Content ---------- */
+        .about-content { min-width: 0; width: 100%; }
 
         .about-eyebrow {
+          margin: 0 0 1rem;
           color: #00F5D4;
+          font-family: monospace;
+          font-size: 0.85rem;
           letter-spacing: 0.3em;
           text-transform: uppercase;
-          font-size: 0.85rem;
-          font-family: monospace;
-          margin: 0 0 1rem;
         }
-
         .about-heading {
+          margin: 0;
           color: #fff;
           font-size: clamp(1.8rem, 3vw, 2.5rem);
           font-weight: 700;
           line-height: 1.2;
           overflow-wrap: break-word;
-          margin: 0;
         }
-
         .about-gradient-text {
           background: linear-gradient(90deg, #00F5D4 0%, #8b5cf6 100%);
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
-          text-shadow: 0 0 25px rgba(0, 245, 212, 0.2);
         }
-
         .about-description {
-          margin: 1.5rem 0 0;
+          max-width: 38rem;
+          margin: 1.25rem 0 0;
           color: #9ca3af;
           font-size: 1rem;
           line-height: 1.8;
-          max-width: 36rem;
-          text-align: left;
         }
+        .about-description + .about-description { margin-top: 0.9rem; }
 
-        /* Stats */
-        .about-stats {
+        /* What I do */
+        .about-focus {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 0.9rem;
-          margin-top: 2rem;
+          margin-top: 1.75rem;
         }
-
-        .about-stat-card {
-          min-width: 0;
-          padding: 1rem;
-          border-radius: 0.85rem;
-          cursor: default;
-          transition:
-            box-shadow 0.3s ease,
-            border-color 0.3s ease,
-            background-color 0.3s ease;
-        }
-
-        .about-stat-card:hover {
-          box-shadow:
-            0 8px 25px rgba(0, 245, 212, 0.15),
-            0 0 15px rgba(0, 245, 212, 0.08);
-          border-color: rgba(0, 245, 212, 0.5) !important;
-        }
-
-        .about-stat-top {
+        .about-focus-card {
           display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+          padding: 1.1rem;
+          border: 1px solid rgba(0,245,212,0.15);
+          border-radius: 14px;
+          background: linear-gradient(145deg, #0b1514, #080d0d);
+          transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .about-focus-card:hover {
+          border-color: rgba(0,245,212,0.55);
+          box-shadow: 0 8px 24px rgba(0,245,212,0.08);
+        }
+        .about-focus-icon {
+          display: inline-flex;
           align-items: center;
-          gap: 0.6rem;
-          min-width: 0;
+          justify-content: center;
+          width: 38px;
+          height: 38px;
+          color: #00f5d4;
+          border-radius: 10px;
+          background: rgba(0,245,212,0.08);
+          border: 1px solid rgba(0,245,212,0.25);
         }
-
-        .about-stat-icon {
-          color: #00F5D4;
-          font-size: 1.15rem;
-          display: flex;
-          flex-shrink: 0;
-        }
-
-        .about-stat-top h3 {
+        .about-focus-card h3 {
+          margin: 0 0 0.3rem;
           color: #fff;
-          font-size: 1.4rem;
-          font-weight: 700;
-          margin: 0;
+          font-size: 0.95rem;
+          font-weight: 600;
         }
-
-        .about-stat-card > p {
+        .about-focus-card p {
+          margin: 0;
           color: #9ca3af;
           font-size: 0.8rem;
-          line-height: 1.5;
-          margin: 0.45rem 0 0;
-          overflow-wrap: anywhere;
+          line-height: 1.55;
         }
 
-        /* Tablet: 768 × 1024 and similar sizes */
-        @media (min-width: 601px) and (max-width: 900px) {
-          .about-container {
-            grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-            gap: 1.75rem;
-          }
-
-          .about-image-frame {
-            width: 100%;
-            max-width: 290px;
-            border-radius: 1.5rem;
-          }
-
-          .about-heading {
-            font-size: clamp(1.65rem, 3.2vw, 2rem);
-          }
-
-          .about-description {
-            font-size: 0.95rem;
-            line-height: 1.75;
-            margin-top: 1.2rem;
-          }
-
-          .about-stats {
-            gap: 0.7rem;
-            margin-top: 1.5rem;
-          }
-
-          .about-stat-card {
-            padding: 0.85rem;
-          }
-
-          .about-stat-top h3 {
-            font-size: 1.25rem;
-          }
-
-          .about-stat-card > p {
-            font-size: 0.76rem;
-          }
+        /* Roles + facts */
+        .about-roles {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.5rem;
+          margin-top: 1.6rem;
         }
-
-        /* Mobile: image above text */
-        @media (max-width: 600px) {
-          .about-container {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 2rem;
-          }
-
-          .about-image-frame {
-            width: min(72vw, 270px);
-            border-radius: 1.5rem;
-          }
-
-          .about-image-inner-border {
-            border-radius: 1.1rem;
-          }
-
-          .about-content {
-            text-align: left;
-          }
-
-          .about-eyebrow {
-            font-size: 0.78rem;
-            margin-bottom: 0.8rem;
-          }
-
-          .about-heading {
-            font-size: clamp(1.7rem, 7vw, 2.15rem);
-            line-height: 1.25;
-          }
-
-          .about-description {
-            font-size: 0.93rem;
-            line-height: 1.75;
-            margin-top: 1.2rem;
-          }
-
-          .about-stats {
-            gap: 0.7rem;
-            margin-top: 1.5rem;
-          }
-
-          .about-stat-card {
-            padding: 0.85rem 0.75rem;
-            border-radius: 0.75rem;
-          }
-
-          .about-stat-top {
-            gap: 0.45rem;
-          }
-
-          .about-stat-icon {
-            font-size: 1rem;
-          }
-
-          .about-stat-top h3 {
-            font-size: 1.2rem;
-          }
-
-          .about-stat-card > p {
-            font-size: 0.74rem;
-          }
+        .about-roles-label {
+          margin-right: 0.25rem;
+          color: #6b7280;
+          font-family: monospace;
+          font-size: 0.72rem;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
         }
-
-        /* Very narrow phones */
-        @media (max-width: 360px) {
-          .about-stats {
-            grid-template-columns: minmax(0, 1fr);
-          }
-
-          .about-stat-card {
-            padding: 0.9rem;
-          }
+        .about-role-pill {
+          padding: 0.35rem 0.8rem;
+          color: #00f5d4;
+          font-size: 0.8rem;
+          font-weight: 500;
+          border: 1px solid rgba(0,245,212,0.25);
+          border-radius: 9999px;
+          background: rgba(0,245,212,0.06);
         }
+        .about-facts {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 2.25rem;
+          margin: 1.5rem 0 0;
+          padding: 1.1rem 0 0;
+          list-style: none;
+          border-top: 1px solid rgba(0,245,212,0.14);
+        }
+        .about-facts li { display: flex; align-items: baseline; gap: 0.55rem; }
+        .about-facts strong {
+          color: #00f5d4;
+          font-size: 1.6rem;
+          font-weight: 700;
+          line-height: 1;
+        }
+        .about-facts span { color: #9ca3af; font-size: 0.82rem; }
 
-        @media (prefers-reduced-motion: reduce) {
-          .about-stat-card {
-            transition: none;
-          }
+        /* ---------- Responsive ---------- */
+        @media (max-width: 900px) {
+          .about-container { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+          .about-photo-card { width: min(100%, 300px); }
+        }
+        @media (max-width: 640px) {
+          .about-focus { grid-template-columns: minmax(0, 1fr); }
+          .about-focus-card { flex-direction: row; align-items: flex-start; }
+          .about-facts { gap: 1.5rem; }
         }
       `}</style>
     </section>

@@ -1,20 +1,30 @@
-
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ExternalLink,
+  Activity,
   ChevronLeft,
   ChevronRight,
+  CloudRain,
+  ExternalLink,
+  Utensils,
+  Wallet,
 } from "lucide-react";
 
-import diabetesImage from "../assets/Projects/diabetic_prediction.jpg";
-import floodImage from "../assets/Projects/Flood_prediction.jpg";
-import financeImage from "../assets/Projects/Finance_Tracker.png";
+// Every project gets the same style of cover (gradient + icon + category), so
+// the cards look consistent. Add `image: importedScreenshot` to a project to
+// show a real screenshot instead of the icon cover.
+const CATEGORIES = ["All", "Machine Learning", "Web Apps"];
+
+const ACCENTS = {
+  "Machine Learning": "0, 245, 212",
+  "Web Apps": "167, 139, 250",
+};
 
 const projects = [
   {
     title: "Diabetes Prediction System",
-    image: diabetesImage,
+    category: "Machine Learning",
+    Icon: Activity,
     description:
       "A machine learning web application that predicts diabetes risk from patient health parameters, with user authentication, prediction history, and downloadable PDF reports.",
     tech: ["Python", "Scikit-learn", "Streamlit"],
@@ -24,25 +34,38 @@ const projects = [
       "Downloadable PDF report",
     ],
     repo: "https://github.com/arpitatandon-ds/Diabetic_Predictive_Model",
-    demo: "https://diabeticpredictivemodel.streamlit.app/",
+    demo: "https://diabetic-predictive-model.vercel.app/",
   },
   {
     title: "Flood Risk Prediction System",
-    image: floodImage,
+    category: "Machine Learning",
+    Icon: CloudRain,
     description:
-      "A machine learning project designed to predict flood risk using relevant environmental and regional features.",
-    tech: ["Python", "Machine Learning", "Streamlit"],
+      "A district-level flood risk prediction app built on environmental and regional features, with login, batch CSV predictions, reports and an AI help chatbot.",
+    tech: ["Python", "Machine Learning", "Streamlit", "Gemini"],
     highlights: [
-      "Flood risk prediction",
-      "Data-driven analysis",
-      "Interactive application",
+      "District-level risk prediction",
+      "Batch CSV upload and reports",
+      "Built-in AI help chatbot",
     ],
     repo: "https://github.com/arpitatandon-ds/District-level-Flood-Risk-Prediction-Systsem",
     demo: "https://district-level-flood-risk-prediction-systsem.streamlit.app/",
   },
   {
+    title: "NutriBite: Custom Meal Planner",
+    category: "Web Apps",
+    Icon: Utensils,
+    description:
+      "A custom meal planner website that helps people plan their meals around their own needs and preferences.",
+    tech: ["Full Stack", "Web App"],
+    highlights: ["Custom meal planning", "Deployed and live on Render"],
+    repo: "https://github.com/arpitatandon-ds/NutriBite",
+    demo: "https://nutribite-sg8n.onrender.com/",
+  },
+  {
     title: "Personal Finance Tracker",
-    image: financeImage,
+    category: "Web Apps",
+    Icon: Wallet,
     description:
       "A Python web application for managing personal transactions and tracking budgets and savings in one place.",
     tech: ["Python", "Flask", "HTML", "CSS"],
@@ -59,66 +82,92 @@ const projects = [
 const Projects = () => {
   const sliderRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [filter, setFilter] = useState("All");
 
-  // Move to the selected project on tablet and mobile
+  const visible =
+    filter === "All"
+      ? projects
+      : projects.filter((project) => project.category === filter);
+
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const scrolls = visible.length > 3;
+
+  // Width of one card plus the gap, i.e. how far one "step" scrolls.
+  const cardStep = () => {
+    const cards = sliderRef.current?.querySelectorAll(".project-card");
+    if (!cards || !cards.length) return 0;
+    return cards.length > 1
+      ? cards[1].offsetLeft - cards[0].offsetLeft
+      : cards[0].offsetWidth;
+  };
+
+  // Keeps the arrows and the active dot in sync with the scroll position.
+  const updateScrollState = () => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const step = cardStep();
+    const max = slider.scrollWidth - slider.clientWidth;
+
+    setEdges({
+      start: slider.scrollLeft <= 4,
+      end: slider.scrollLeft >= max - 4,
+    });
+
+    if (step) {
+      setActiveIndex(
+        Math.min(visible.length - 1, Math.max(0, Math.round(slider.scrollLeft / step)))
+      );
+    }
+  };
+
+  useEffect(() => {
+    updateScrollState();
+    window.addEventListener("resize", updateScrollState);
+    return () => window.removeEventListener("resize", updateScrollState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
+
+  const changeFilter = (next) => {
+    setFilter(next);
+    setActiveIndex(0);
+    const slider = sliderRef.current;
+    if (slider) slider.scrollTo({ left: 0, behavior: "auto" });
+  };
+
+  // Jump to a project (used by the dots on tablet and mobile)
   const scrollToProject = (index) => {
     const slider = sliderRef.current;
     if (!slider) return;
 
-    const cards = slider.querySelectorAll(".project-card");
-    const card = cards[index];
-
+    const card = slider.querySelectorAll(".project-card")[index];
     if (!card) return;
 
     const sliderRect = slider.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
 
-    const targetLeft =
-      slider.scrollLeft + cardRect.left - sliderRect.left;
-
     slider.scrollTo({
-      left: targetLeft,
+      left: slider.scrollLeft + cardRect.left - sliderRect.left,
       behavior: "smooth",
     });
 
     setActiveIndex(index);
   };
 
+  // Arrows scroll one card at a time and loop around: "next" on the last
+  // card jumps back to the first, "previous" on the first jumps to the last.
   const moveSlide = (direction) => {
-    const nextIndex = Math.max(
-      0,
-      Math.min(projects.length - 1, activeIndex + direction)
-    );
-
-    scrollToProject(nextIndex);
-  };
-
-  // Update active dot when the user swipes or scrolls
-  const handleSliderScroll = () => {
     const slider = sliderRef.current;
     if (!slider) return;
 
-    const cards = slider.querySelectorAll(".project-card");
-    if (!cards.length) return;
-
-    const sliderRect = slider.getBoundingClientRect();
-    const sliderCenter = sliderRect.left + sliderRect.width / 2;
-
-    let closestIndex = 0;
-    let smallestDistance = Infinity;
-
-    cards.forEach((card, index) => {
-      const cardRect = card.getBoundingClientRect();
-      const cardCenter = cardRect.left + cardRect.width / 2;
-      const distance = Math.abs(sliderCenter - cardCenter);
-
-      if (distance < smallestDistance) {
-        smallestDistance = distance;
-        closestIndex = index;
-      }
-    });
-
-    setActiveIndex(closestIndex);
+    const max = slider.scrollWidth - slider.clientWidth;
+    if (direction > 0 && slider.scrollLeft >= max - 4) {
+      slider.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (direction < 0 && slider.scrollLeft <= 4) {
+      slider.scrollTo({ left: max, behavior: "smooth" });
+    } else {
+      slider.scrollBy({ left: direction * cardStep(), behavior: "smooth" });
+    }
   };
 
   return (
@@ -180,18 +229,33 @@ const Projects = () => {
               maxWidth: "600px",
             }}
           >
-            A selection of my work in machine learning, data science,
-            and application development.
+            A selection of my work in machine learning and application
+            development.
           </p>
+
+          <div className="project-filters" role="tablist" aria-label="Filter projects">
+            {CATEGORIES.map((category) => (
+              <button
+                type="button"
+                role="tab"
+                key={category}
+                aria-selected={filter === category}
+                className={`project-filter ${filter === category ? "active" : ""}`}
+                onClick={() => changeFilter(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </motion.div>
 
         {/* Project cards */}
         <div
           ref={sliderRef}
-          className="projects-grid"
-          onScroll={handleSliderScroll}
+          className={`projects-grid ${scrolls ? "projects-grid-scroll" : ""}`}
+          onScroll={updateScrollState}
         >
-          {projects.map((project, index) => (
+          {visible.map((project, index) => (
             <motion.article
               key={project.title}
               className="project-card"
@@ -206,13 +270,24 @@ const Projects = () => {
                   : {}
               }
             >
-              {/* Project image */}
-              <div className="project-image">
-                <img
-                  src={project.image}
-                  alt={`${project.title} preview`}
-                  loading="lazy"
-                />
+              {/* Cover: screenshot if provided, otherwise a consistent icon cover */}
+              <div
+                className="project-cover"
+                style={{ "--accent": ACCENTS[project.category] }}
+              >
+                {project.image ? (
+                  <img
+                    src={project.image}
+                    alt={`${project.title} preview`}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="project-cover-icon" aria-hidden="true">
+                    <project.Icon size={44} strokeWidth={1.6} />
+                  </span>
+                )}
+                <span className="project-category">{project.category}</span>
+                {project.demo && <span className="project-live">Live</span>}
               </div>
 
               {/* Card content */}
@@ -241,60 +316,67 @@ const Projects = () => {
                 </ul>
 
                 {/* Action buttons */}
-                <div className="project-actions">
-                  <a
-                    href={project.repo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="project-code"
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                    </svg>
-                    Code
-                  </a>
+                {project.repo || project.demo ? (
+                  <div className="project-actions">
+                    {project.repo && (
+                      <a
+                        href={project.repo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="project-code"
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                        </svg>
+                        Code
+                      </a>
+                    )}
 
-                  {project.demo && project.demo !== "#" && (
-                    <a
-                      href={project.demo}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="project-demo"
-                    >
-                      <ExternalLink size={15} />
-                      Live Demo
-                    </a>
-                  )}
-                </div>
+                    {project.demo && (
+                      <a
+                        href={project.demo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="project-demo"
+                      >
+                        <ExternalLink size={15} />
+                        Live Demo
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <p className="project-note">{project.badge}</p>
+                )}
               </div>
             </motion.article>
           ))}
         </div>
 
         {/* Slider controls: tablet and mobile only */}
-        <div className="project-slider-controls">
+        <div
+          className={`project-slider-controls ${scrolls ? "show-desktop" : ""}`}
+        >
           <button
             type="button"
             className="slider-arrow"
             onClick={() => moveSlide(-1)}
-            disabled={activeIndex === 0}
             aria-label="Previous project"
           >
             <ChevronLeft size={22} />
           </button>
 
           <div className="slider-dots">
-            {projects.map((project, index) => (
+            {visible.map((project, index) => (
               <button
                 type="button"
                 key={project.title}
@@ -312,12 +394,20 @@ const Projects = () => {
             type="button"
             className="slider-arrow"
             onClick={() => moveSlide(1)}
-            disabled={activeIndex === projects.length - 1}
             aria-label="Next project"
           >
             <ChevronRight size={22} />
           </button>
         </div>
+
+        <a
+          className="projects-more"
+          href="https://github.com/arpitatandon-ds"
+          target="_blank"
+          rel="noreferrer"
+        >
+          More on GitHub <ExternalLink size={14} />
+        </a>
       </div>
 
       {/* Responsive styles */}
@@ -353,28 +443,140 @@ const Projects = () => {
           box-shadow: 0 12px 32px rgba(0, 245, 212, 0.08);
         }
 
-        #projects .project-image {
+        #projects .project-filters {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          margin-top: 1.6rem;
+        }
+
+        #projects .project-filter {
+          padding: 0.45rem 0.95rem;
+          color: #9ca3af;
+          background: transparent;
+          border: 1px solid rgba(0, 245, 212, 0.2);
+          border-radius: 999px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: color 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        #projects .project-filter:hover {
+          color: #fff;
+          border-color: rgba(0, 245, 212, 0.5);
+        }
+
+        #projects .project-filter.active {
+          color: #05080a;
+          background: #00F5D4;
+          border-color: #00F5D4;
+        }
+
+        #projects .project-cover {
+          --accent: 0, 245, 212;
+          position: relative;
           width: 100%;
-          height: 220px;
+          height: 170px;
           flex-shrink: 0;
           overflow: hidden;
-          background: #0b1514;
-          border-bottom: 1px solid rgba(0, 245, 212, 0.12);
           display: flex;
           align-items: center;
           justify-content: center;
+          border-bottom: 1px solid rgba(var(--accent), 0.18);
+          background:
+            radial-gradient(circle at 25% 20%, rgba(var(--accent), 0.22), transparent 60%),
+            linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 100% 22px,
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 22px 100%,
+            linear-gradient(145deg, #0b1514, #0a0d12);
         }
 
-        #projects .project-image img {
+        #projects .project-cover img {
           width: 100%;
           height: 100%;
-          object-fit: contain;
+          object-fit: cover;
+          object-position: top;
           display: block;
+        }
+
+        #projects .project-cover-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 84px;
+          height: 84px;
+          color: rgb(var(--accent));
+          border: 1px solid rgba(var(--accent), 0.35);
+          border-radius: 22px;
+          background: rgba(var(--accent), 0.08);
+          box-shadow: 0 0 36px rgba(var(--accent), 0.25);
           transition: transform 0.4s ease;
         }
 
-        #projects .project-card:hover .project-image img {
-          transform: scale(1.03);
+        #projects .project-card:hover .project-cover-icon {
+          transform: scale(1.06) rotate(-3deg);
+        }
+
+        #projects .project-category,
+        #projects .project-live {
+          position: absolute;
+          top: 0.8rem;
+          padding: 0.25rem 0.6rem;
+          border-radius: 999px;
+          font-size: 0.68rem;
+          font-weight: 700;
+          letter-spacing: 0.03em;
+        }
+
+        #projects .project-category {
+          left: 0.8rem;
+          color: rgb(var(--accent));
+          background: rgba(5, 8, 10, 0.75);
+          border: 1px solid rgba(var(--accent), 0.3);
+        }
+
+        #projects .project-live {
+          right: 0.8rem;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          color: #d1fae5;
+          background: rgba(5, 8, 10, 0.75);
+          border: 1px solid rgba(0, 245, 212, 0.3);
+        }
+
+        #projects .project-live::before {
+          content: "";
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #00F5D4;
+          box-shadow: 0 0 8px #00F5D4;
+        }
+
+        #projects .project-note {
+          margin: auto 0 0;
+          padding: 0.65rem 0.8rem;
+          color: #9ca3af;
+          border: 1px dashed rgba(0, 245, 212, 0.25);
+          border-radius: 8px;
+          font-size: 0.78rem;
+          text-align: center;
+        }
+
+        #projects .projects-more {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          margin-top: 2rem;
+          color: #00F5D4;
+          font-size: 0.9rem;
+          font-weight: 600;
+          text-decoration: none;
+        }
+
+        #projects .projects-more:hover {
+          text-decoration: underline;
         }
 
         #projects .project-content {
@@ -501,8 +703,8 @@ const Projects = () => {
             scroll-snap-stop: always;
           }
 
-          #projects .project-image {
-            height: 260px;
+          #projects .project-cover {
+            height: 200px;
           }
 
           #projects .project-content {
@@ -553,8 +755,8 @@ const Projects = () => {
             scroll-snap-stop: always;
           }
 
-          #projects .project-image {
-            height: 190px;
+          #projects .project-cover {
+            height: 150px;
           }
 
           #projects .project-content {
@@ -591,6 +793,43 @@ const Projects = () => {
             justify-content: center;
             gap: 1rem;
             margin-top: 1.2rem;
+          }
+        }
+
+        /* Desktop with more than 3 projects: ONE row that scrolls sideways */
+        @media (min-width: 901px) {
+          #projects .projects-grid.projects-grid-scroll {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 1.5rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            padding: 10px 4px 14px;
+            margin: -10px -4px 0;
+          }
+
+          #projects .projects-grid.projects-grid-scroll::-webkit-scrollbar {
+            display: none;
+          }
+
+          #projects .projects-grid-scroll .project-card {
+            flex: 0 0 calc((100% - 3rem) / 3);
+            scroll-snap-align: start;
+          }
+
+          #projects .project-slider-controls.show-desktop {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+          }
+
+          #projects .project-slider-controls.show-desktop .slider-dots {
+            display: none;
           }
         }
 
@@ -647,7 +886,7 @@ const Projects = () => {
             scroll-behavior: auto;
           }
 
-          #projects .project-image img,
+          #projects .project-cover-icon,
           #projects .project-actions a {
             transition: none;
           }

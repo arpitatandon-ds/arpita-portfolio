@@ -1,8 +1,30 @@
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 import emailjs from "@emailjs/browser";
+import { Mail, Download, Send, ArrowUpRight } from "lucide-react";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import Resume from "../assets/ArpitaTandon(Resume).pdf";
 
+const contactInfo = [
+  {
+    label: "Email",
+    value: "arpita.tandon.ds@gmail.com",
+    href: "mailto:arpita.tandon.ds@gmail.com",
+    icon: Mail,
+  },
+  {
+    label: "LinkedIn",
+    value: "linkedin.com/in/arpita-tandon-31b3b7267",
+    href: "https://www.linkedin.com/in/arpita-tandon-31b3b7267/",
+    icon: FaLinkedin,
+  },
+  {
+    label: "GitHub",
+    value: "github.com/arpitatandon-ds",
+    href: "https://github.com/arpitatandon-ds",
+    icon: FaGithub,
+  },
+];
 
 const Contact = () => {
   const [form, setForm] = useState({
@@ -14,21 +36,6 @@ const Contact = () => {
   const [status, setStatus] = useState("");
   const [isSending, setIsSending] = useState(false);
 
-  const contactInfo = [
-    {
-      label: "arpita.tandon.ds@gmail.com",
-      href: "mailto:arpita.tandon.ds@gmail.com",
-    },
-    {
-      label: "linkedin.com/in/arpita-tandon-31b3b7267/",
-      href: "https://www.linkedin.com/in/arpita-tandon-31b3b7267/",
-    },
-    {
-      label: "github.com/arpitatandon-ds",
-      href: "https://github.com/arpitatandon-ds",
-    },
-  ];
-
   const handleChange = (e) => {
     setForm((prev) => ({
       ...prev,
@@ -36,71 +43,48 @@ const Contact = () => {
     }));
   };
 
-        const handleSubmit = async (e) => {
-          e.preventDefault();
-          setStatus("");
-          setIsSending(true);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus("");
+    setIsSending(true);
 
-          try {
-            await emailjs.send(
-              import.meta.env.VITE_EMAILJS_SERVICE_ID,
-              import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-              {
-                name: form.name.trim(),
-                email: form.email.trim(),
-                message: form.message.trim(),
-                title: `Portfolio message from ${form.name.trim()}`,
-                time: new Date().toLocaleString(),
-              },
-              import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-            );
+    try {
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+          title: `Portfolio message from ${form.name.trim()}`,
+          time: new Date().toLocaleString(),
+        },
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      );
 
-            setStatus("success");
-            setForm({ name: "", email: "", message: "" });
-          } catch (error) {
-            console.error("EmailJS error details:", {
-              status: error?.status,
-              text: error?.text,
-              message: error?.message,
-            });
+      setStatus("success");
+      setForm({ name: "", email: "", message: "" });
+    } catch (error) {
+      console.error("EmailJS error details:", {
+        status: error?.status,
+        text: error?.text,
+        message: error?.message,
+      });
 
-            setStatus(
-              `Email error (${error?.status || "unknown"}): ${
-                error?.text || error?.message || "Unknown error"
-              }`
-            );
+      setStatus(
+        `Email error (${error?.status || "unknown"}): ${
+          error?.text || error?.message || "Unknown error"
+        }`
+      );
     } finally {
       setIsSending(false);
     }
   };
 
-  const inputStyle = {
-    width: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-    backgroundColor: "#0b1514",
-    border: "1px solid rgba(0, 245, 212, 0.2)",
-    borderRadius: "0.6rem",
-    padding: "0.9rem 1rem",
-    color: "#e5e7eb",
-    fontSize: "0.95rem",
-    outline: "none",
-    fontFamily: "inherit",
-    transition: "border-color 0.25s ease, box-shadow 0.25s ease",
-  };
-
-  const handleFocus = (e) => {
-    e.target.style.borderColor = "#00F5D4";
-    e.target.style.boxShadow = "0 0 12px rgba(0,245,212,0.15)";
-  };
-
-  const handleBlur = (e) => {
-    e.target.style.borderColor = "rgba(0,245,212,0.2)";
-    e.target.style.boxShadow = "none";
-  };
-
   return (
     <section id="contact" className="contact-section">
+      <div className="contact-glow" />
+
       <div className="contact-container">
         <motion.div
           className="contact-heading"
@@ -109,8 +93,15 @@ const Contact = () => {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <span className="contact-heading-line" />
-          <h2>Contact</h2>
+          <p className="contact-eyebrow">Get in touch</p>
+          <h2>
+            Let's build something{" "}
+            <span className="contact-gradient">together</span>
+          </h2>
+          <p className="contact-description">
+            I'm open to AI, data and backend roles. Have an opportunity, a
+            project idea, or just want to say hello? Send me a message.
+          </p>
         </motion.div>
 
         <div className="contact-grid">
@@ -121,30 +112,37 @@ const Contact = () => {
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
           >
-            <h3>Let's connect.</h3>
-            <p className="contact-description">
-              Have a project idea, an opportunity, or just want to say hello?
-              Send me a message!
-            </p>
-
             <div className="contact-links">
-              {contactInfo.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target={item.href.startsWith("http") ? "_blank" : undefined}
-                  rel={
-                    item.href.startsWith("http")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  className="contact-link"
-                >
-                  <span>{item.label}</span>
-                  <span className="contact-arrow" aria-hidden="true">↗</span>
-                </a>
-              ))}
+              {contactInfo.map(({ label, value, href, icon: Icon }) => {
+                const external = href.startsWith("http");
+                return (
+                  <a
+                    key={label}
+                    href={href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    className="contact-link"
+                  >
+                    <span className="contact-link-icon">
+                      <Icon size={20} />
+                    </span>
+                    <span className="contact-link-text">
+                      <strong>{label}</strong>
+                      <span>{value}</span>
+                    </span>
+                    <ArrowUpRight size={18} className="contact-arrow" />
+                  </a>
+                );
+              })}
             </div>
+
+            <a
+              className="contact-resume"
+              href={Resume}
+              download="Arpita-Tandon-Resume.pdf"
+            >
+              <Download size={18} /> Download Resume
+            </a>
           </motion.div>
 
           <motion.form
@@ -155,52 +153,51 @@ const Contact = () => {
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
           >
-            <label htmlFor="contact-name">Your name</label>
-            <input
-              id="contact-name"
-              type="text"
-              name="name"
-              placeholder="Enter your name"
-              value={form.name}
-              onChange={handleChange}
-              autoComplete="name"
-              maxLength={100}
-              required
-              style={inputStyle}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-            />
+            <h3>Send a message</h3>
 
-            <label htmlFor="contact-email">Your email</label>
-            <input
-              id="contact-email"
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={form.email}
-              onChange={handleChange}
-              autoComplete="email"
-              maxLength={254}
-              required
-              style={inputStyle}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-            />
+            <div className="contact-field">
+              <label htmlFor="contact-name">Your name</label>
+              <input
+                id="contact-name"
+                type="text"
+                name="name"
+                placeholder="Enter your name"
+                value={form.name}
+                onChange={handleChange}
+                autoComplete="name"
+                maxLength={100}
+                required
+              />
+            </div>
 
-            <label htmlFor="contact-message">Your message</label>
-            <textarea
-              id="contact-message"
-              name="message"
-              placeholder="Tell me about it..."
-              value={form.message}
-              onChange={handleChange}
-              rows={5}
-              maxLength={5000}
-              required
-              style={{ ...inputStyle, resize: "vertical" }}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-            />
+            <div className="contact-field">
+              <label htmlFor="contact-email">Your email</label>
+              <input
+                id="contact-email"
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                value={form.email}
+                onChange={handleChange}
+                autoComplete="email"
+                maxLength={254}
+                required
+              />
+            </div>
+
+            <div className="contact-field">
+              <label htmlFor="contact-message">Your message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                placeholder="Tell me about it..."
+                value={form.message}
+                onChange={handleChange}
+                rows={5}
+                maxLength={5000}
+                required
+              />
+            </div>
 
             {status === "success" && (
               <p className="contact-status success" role="status">
@@ -214,12 +211,14 @@ const Contact = () => {
               </p>
             )}
 
-            <button
-              className="contact-submit"
-              type="submit"
-              disabled={isSending}
-            >
-              {isSending ? "Sending..." : "Send Message ↗"}
+            <button className="contact-submit" type="submit" disabled={isSending}>
+              {isSending ? (
+                "Sending..."
+              ) : (
+                <>
+                  Send Message <Send size={16} />
+                </>
+              )}
             </button>
           </motion.form>
         </div>
@@ -227,228 +226,193 @@ const Contact = () => {
 
       <style>{`
         .contact-section {
+          position: relative;
           width: 100%;
           box-sizing: border-box;
-          padding: 2rem 1.5rem 5rem;
+          padding: clamp(2.5rem, 5vw, 4rem) 1.5rem 5rem;
           background: #05080a;
           color: #e5e7eb;
           overflow: hidden;
         }
-
-        .contact-container {
-          width: 100%;
-          max-width: 1100px;
-          margin: 0 auto;
+        .contact-section *, .contact-section *::before, .contact-section *::after { box-sizing: border-box; }
+        .contact-glow {
+          position: absolute;
+          left: 50%;
+          top: -6rem;
+          width: 44rem;
+          height: 26rem;
+          max-width: 120vw;
+          transform: translateX(-50%);
+          background: radial-gradient(ellipse, rgba(0,245,212,0.9), transparent 68%);
+          opacity: 0.07;
+          pointer-events: none;
         }
+        .contact-container { position: relative; width: 100%; max-width: 1100px; margin: 0 auto; }
 
-        .contact-heading {
-          display: flex;
-          align-items: center;
-          gap: 0.9rem;
-          margin-bottom: 2.5rem;
+        .contact-heading { max-width: 640px; margin: 0 auto 2.75rem; text-align: center; }
+        .contact-eyebrow {
+          margin: 0 0 0.6rem;
+          color: #00F5D4;
+          font-family: monospace;
+          font-size: 0.8rem;
+          letter-spacing: 0.28em;
+          text-transform: uppercase;
         }
-
         .contact-heading h2 {
           margin: 0;
           color: #fff;
-          font-size: clamp(1.8rem, 4vw, 2.5rem);
+          font-size: clamp(1.9rem, 4.5vw, 2.7rem);
           font-weight: 800;
+          line-height: 1.2;
         }
-
-        .contact-heading-line {
-          display: block;
-          width: 4px;
-          height: 2rem;
-          flex-shrink: 0;
-          border-radius: 4px;
-          background: #00F5D4;
-          box-shadow: 0 0 14px rgba(0,245,212,0.45);
+        .contact-gradient {
+          background: linear-gradient(90deg, #00F5D4, #8b5cf6);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+        .contact-description {
+          margin: 1rem 0 0;
+          color: #9ca3af;
+          font-size: 0.98rem;
+          line-height: 1.8;
         }
 
         .contact-grid {
           display: grid;
           grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
           align-items: start;
-          gap: clamp(2rem, 5vw, 4rem);
+          gap: clamp(1.5rem, 4vw, 3rem);
         }
+        .contact-info, .contact-form { min-width: 0; }
 
-        .contact-info,
-        .contact-form {
-          min-width: 0;
-        }
-
-        .contact-info h3 {
-          margin: 0 0 0.8rem;
-          color: #00F5D4;
-          font-size: clamp(1.4rem, 3vw, 1.8rem);
-        }
-
-        .contact-description {
-          margin: 0 0 1.8rem;
-          max-width: 420px;
-          color: #9ca3af;
-          line-height: 1.8;
-          font-size: 0.95rem;
-        }
-
-        .contact-links {
-          display: flex;
-          flex-direction: column;
-          align-items: stretch;
-          gap: 0.9rem;
-        }
-
+        /* link cards */
+        .contact-links { display: flex; flex-direction: column; gap: 0.85rem; }
         .contact-link {
           display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 0.7rem;
-          width: 100%;
-          box-sizing: border-box;
-          padding: 0.85rem 0.9rem;
-          border: 1px solid rgba(0,245,212,0.12);
-          border-radius: 0.6rem;
-          color: #9ca3af;
+          align-items: center;
+          gap: 0.9rem;
+          padding: 0.95rem 1.1rem;
+          color: #e5e7eb;
           text-decoration: none;
-          font-family: monospace;
-          font-size: 0.85rem;
-          line-height: 1.6;
-          overflow-wrap: anywhere;
-          transition: color 0.25s ease, border-color 0.25s ease,
-            background 0.25s ease, transform 0.25s ease;
+          border: 1px solid rgba(0,245,212,0.15);
+          border-radius: 14px;
+          background: linear-gradient(145deg, #0b1514, #080d0d);
+          transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
         }
-
-        .contact-link span:first-child {
-          min-width: 0;
-          overflow-wrap: anywhere;
-        }
-
         .contact-link:hover {
-          color: #00F5D4;
-          border-color: rgba(0,245,212,0.4);
-          background: rgba(0,245,212,0.035);
-          transform: translateX(3px);
+          transform: translateY(-3px);
+          border-color: rgba(0,245,212,0.55);
+          box-shadow: 0 10px 26px rgba(0,245,212,0.08);
         }
-
-        .contact-arrow {
+        .contact-link-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
           flex-shrink: 0;
-          color: #00F5D4;
+          width: 42px;
+          height: 42px;
+          color: #00f5d4;
+          border-radius: 12px;
+          background: rgba(0,245,212,0.08);
+          border: 1px solid rgba(0,245,212,0.25);
         }
+        .contact-link-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+        .contact-link-text strong { color: #fff; font-size: 0.92rem; font-weight: 600; }
+        .contact-link-text span {
+          color: #9ca3af;
+          font-size: 0.8rem;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .contact-arrow { flex-shrink: 0; color: #00f5d4; opacity: 0.6; transition: transform 0.25s ease, opacity 0.25s ease; }
+        .contact-link:hover .contact-arrow { transform: translate(2px, -2px); opacity: 1; }
 
+        .contact-resume {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.55rem;
+          width: 100%;
+          margin-top: 1.1rem;
+          padding: 0.9rem 1.2rem;
+          color: #00f5d4;
+          font-size: 0.92rem;
+          font-weight: 600;
+          text-decoration: none;
+          border: 1px dashed rgba(0,245,212,0.4);
+          border-radius: 14px;
+          transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .contact-resume:hover { background: rgba(0,245,212,0.07); border-color: #00f5d4; }
+
+        /* form */
         .contact-form {
           display: flex;
           flex-direction: column;
-          gap: 0.7rem;
-          padding: clamp(1rem, 3vw, 1.6rem);
-          border: 1px solid rgba(0,245,212,0.13);
-          border-radius: 1rem;
-          background: linear-gradient(
-            145deg,
-            rgba(11,21,20,0.85),
-            rgba(8,12,15,0.95)
-          );
-          box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+          gap: 1.1rem;
+          padding: 1.6rem;
+          border: 1px solid rgba(0,245,212,0.2);
+          border-radius: 18px;
+          background:
+            radial-gradient(ellipse at 100% 0%, rgba(139,92,246,0.1), transparent 55%),
+            linear-gradient(145deg, #0b1514, #080d0d);
+          box-shadow: 0 0 40px rgba(0,245,212,0.06);
+        }
+        .contact-form h3 { margin: 0; color: #fff; font-size: 1.2rem; font-weight: 700; }
+        .contact-field { display: flex; flex-direction: column; gap: 0.45rem; }
+        .contact-field label { color: #d1d5db; font-size: 0.85rem; font-weight: 500; }
+        .contact-field input, .contact-field textarea {
+          width: 100%;
+          min-width: 0;
+          padding: 0.85rem 1rem;
+          color: #e5e7eb;
+          font-family: inherit;
+          font-size: 0.95rem;
+          border: 1px solid rgba(0,245,212,0.2);
+          border-radius: 0.7rem;
+          background: #070d0d;
+          outline: none;
+          transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .contact-field textarea { resize: vertical; min-height: 120px; }
+        .contact-field input::placeholder, .contact-field textarea::placeholder { color: #6b7280; }
+        .contact-field input:focus, .contact-field textarea:focus {
+          border-color: #00F5D4;
+          box-shadow: 0 0 14px rgba(0,245,212,0.15);
         }
 
-        .contact-form label {
-          margin-top: 0.35rem;
-          color: #cbd5e1;
-          font-size: 0.85rem;
-        }
+        .contact-status { margin: 0; padding: 0.7rem 0.9rem; font-size: 0.88rem; border-radius: 0.6rem; }
+        .contact-status.success { color: #6ee7b7; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); }
+        .contact-status.error { color: #fca5a5; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); }
 
         .contact-submit {
-          align-self: flex-start;
-          margin-top: 0.6rem;
-          padding: 0.85rem 1.4rem;
-          border: none;
-          border-radius: 0.6rem;
-          background: linear-gradient(90deg, #00F5D4, #8b5cf6);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.55rem;
+          padding: 0.95rem 1.4rem;
           color: #05080a;
-          font-family: monospace;
-          font-size: 0.9rem;
+          font-size: 0.95rem;
           font-weight: 700;
+          border: none;
+          border-radius: 9999px;
+          background: linear-gradient(90deg, #00F5D4, #8b5cf6);
           cursor: pointer;
-          transition: transform 0.2s ease, box-shadow 0.2s ease,
-            opacity 0.2s ease;
+          transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
         }
-
         .contact-submit:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 0 20px rgba(0,245,212,0.25);
+          box-shadow: 0 0 26px rgba(0,245,212,0.35);
         }
+        .contact-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .contact-submit:disabled {
-          cursor: not-allowed;
-          opacity: 0.65;
+        @media (max-width: 860px) {
+          .contact-grid { grid-template-columns: minmax(0, 1fr); }
         }
-
-        .contact-status {
-          margin: 0.35rem 0;
-          font-size: 0.9rem;
-          line-height: 1.6;
-          overflow-wrap: anywhere;
-        }
-
-        .contact-status.success {
-          color: #00F5D4;
-        }
-
-        .contact-status.error {
-          color: #fca5a5;
-        }
-
-        @media (max-width: 900px) {
-          .contact-section {
-            padding-inline: 1.25rem;
-          }
-
-          .contact-grid {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 1.5rem;
-          }
-
-          .contact-link {
-            font-size: 0.78rem;
-          }
-        }
-
-        @media (max-width: 680px) {
-          .contact-section {
-            padding: 1.5rem 1rem 3.5rem;
-          }
-
-          .contact-heading {
-            margin-bottom: 1.7rem;
-          }
-
-          .contact-grid {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 2rem;
-          }
-
-          .contact-description {
-            margin-bottom: 1.2rem;
-          }
-
-          .contact-form {
-            padding: 1rem;
-          }
-
-          .contact-submit {
-            width: 100%;
-            min-height: 46px;
-          }
-        }
-
-        @media (max-width: 360px) {
-          .contact-section {
-            padding-inline: 0.75rem;
-          }
-
-          .contact-link {
-            padding: 0.7rem;
-            font-size: 0.74rem;
-          }
+        @media (max-width: 520px) {
+          .contact-form { padding: 1.2rem; }
         }
       `}</style>
     </section>

@@ -11,7 +11,7 @@ import {
 import { FaChartBar, FaDatabase } from "react-icons/fa";
 
 import Particles from "./Particles";
-import dataVisualization from "../assets/data_visualization_logo.jpg";
+import AvatarHero from "./AvatarHero";
 import Resume from "../assets/ArpitaTandon(Resume).pdf";
 
 const Hero = () => {
@@ -35,16 +35,6 @@ const Hero = () => {
     { name: "Data Visualization", icon: <FaChartBar /> },
     { name: "Power BI", icon: <FaChartBar /> },
     { name: "SQL", icon: <FaDatabase /> },
-  ];
-
-  const positions = [
-    { top: "10px", left: "65px" },
-    { top: "4rem", right: "-20px" },
-    { top: "50%", left: "-50px" },
-    { top: "50%", right: "-50px" },
-    { bottom: "5rem", left: "-20px" },
-    { bottom: "4rem", right: "-20px" },
-    { bottom: "-20px", left: "50%", transform: "translateX(-50%)" },
   ];
 
   // AI Icon Data
@@ -162,31 +152,18 @@ const Hero = () => {
           transition={{ duration: 1, ease: "easeOut" }}
         >
           <div className="hero-orb">
-            <div className="hero-ring hero-ring-outer" />
-            <div className="hero-ring hero-ring-inner" />
-            <div className="hero-orb-glow" />
+            {/* Interactive 3D avatar (follows cursor / touch) */}
+            <AvatarHero />
 
-            {/* Image Core */}
-            <div className="hero-core">
-              <img
-                src={dataVisualization}
-                alt="Data visualization and analytics"
-                className="hero-core-image"
-              />
-            </div>
-
-            {/* Floating Technology Cards */}
+            {/* Floating Technology Cards (a row under the avatar on small screens) */}
+            <div className="tech-cloud">
             {technologies.map((tech, index) => (
               <motion.div
                 key={tech.name}
-                className="tech-card"
-                style={positions[index]}
-                animate={{ y: [0, -8, 0] }}
-                transition={{
-                  duration: 3 + (index % 3) * 0.4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: index * 0.18,
+                className={`tech-card tech-card-${index}`}
+                style={{
+                  animationDuration: `${3 + (index % 3) * 0.4}s`,
+                  animationDelay: `${index * 0.18}s`,
                 }}
                 whileHover={{
                   scale: 1.08,
@@ -197,6 +174,7 @@ const Hero = () => {
                 <span>{tech.name}</span>
               </motion.div>
             ))}
+            </div>
           </div>
         </motion.div>
       </div>
@@ -255,9 +233,9 @@ const Hero = () => {
           right: 5rem;
           width: 24rem;
           height: 24rem;
-          background: #00f5d4;
+          /* soft radial gradient instead of filter: blur() -> far cheaper to paint */
+          background: radial-gradient(circle, rgba(0,245,212,0.9), transparent 68%);
           opacity: 0.13;
-          filter: blur(130px);
           border-radius: 50%;
           pointer-events: none;
         }
@@ -415,71 +393,51 @@ const Hero = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 360px;
-          height: 360px;
+          width: 420px;
+          max-width: 100%;
           flex-shrink: 0;
-          border-radius: 50%;
         }
 
-        .hero-ring {
-          position: absolute;
-          border-radius: 50%;
-          pointer-events: none;
+        .hero-orb .avatar-wrap {
+          width: 330px;
         }
 
-        .hero-ring-outer {
-          inset: 0;
-          border: 1px solid rgba(0,245,212,0.3);
-          animation: hero-spin 12s linear infinite;
+        .tech-cloud {
+          display: contents;
         }
 
-        .hero-ring-inner {
-          inset: 24px;
-          border: 1px dashed rgba(0,245,212,0.4);
-          animation: hero-spin-reverse 8s linear infinite;
-        }
+        /* Desktop: chips sit in two columns beside the avatar */
+        .hero-orb .tech-card-0 { top: 4%;  right: calc(100% - 58px); }
+        .hero-orb .tech-card-1 { top: 10%; left: calc(100% - 58px); }
+        .hero-orb .tech-card-2 { top: 30%; right: calc(100% - 46px); }
+        .hero-orb .tech-card-3 { top: 38%; left: calc(100% - 46px); }
+        .hero-orb .tech-card-4 { top: 56%; right: calc(100% - 58px); }
+        .hero-orb .tech-card-5 { top: 66%; left: calc(100% - 58px); }
+        .hero-orb .tech-card-6 { top: 80%; right: calc(100% - 70px); }
 
-        .hero-orb-glow {
-          position: absolute;
-          width: 220px;
-          height: 220px;
-          border-radius: 50%;
-          background: #00f5d4;
-          opacity: 0.18;
-          filter: blur(48px);
-          pointer-events: none;
-        }
+        /* Below ~1240px there is no room beside the avatar: chips become a tidy row under it */
+        @media (max-width: 1240px) {
+          .hero-orb {
+            flex-direction: column;
+            width: 100%;
+          }
 
-        .hero-core {
-          position: relative;
-          z-index: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 240px;
-          height: 240px;
-          overflow: hidden;
-          border: 2px solid rgba(0,245,212,0.65);
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            #123b35 0%,
-            #07110f 70%,
-            #000 100%
-          );
-          box-shadow:
-            0 0 35px rgba(0,245,212,0.25),
-            inset 0 0 30px rgba(0,245,212,0.12);
-        }
+          .tech-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            max-width: 380px;
+            margin-top: 1.4rem;
+          }
 
-        .hero-core-image {
-          display: block;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          border-radius: 50%;
-          animation: hero-bounce 3s ease-in-out infinite;
-          filter: drop-shadow(0 0 15px rgba(0,245,212,0.4));
+          .hero-orb .tech-card {
+            position: static;
+            top: auto;
+            right: auto;
+            left: auto;
+          }
         }
 
         .tech-card {
@@ -492,15 +450,25 @@ const Hero = () => {
           color: #00f5d4;
           border: 1px solid rgba(0,245,212,0.15);
           border-radius: 1rem;
-          background: rgba(11,21,20,0.78);
+          background: rgba(11,21,20,0.9);
           box-shadow: 0 0 20px rgba(0,245,212,0.1);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
           font-size: 0.82rem;
           font-weight: 500;
           white-space: nowrap;
           cursor: default;
           will-change: transform;
+          /* floats with the independent "translate" property, so it does not
+             fight the hover scale; runs on the compositor, not in JS */
+          animation: tech-float ease-in-out infinite;
+        }
+
+        @keyframes tech-float {
+          0%, 100% { translate: 0 0; }
+          50%      { translate: 0 -8px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .tech-card { animation: none; }
         }
 
         .tech-card-icon {
@@ -571,21 +539,6 @@ const Hero = () => {
           to { transform: rotateY(360deg); }
         }
 
-        @keyframes hero-spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-
-        @keyframes hero-spin-reverse {
-          from { transform: rotate(360deg); }
-          to { transform: rotate(0deg); }
-        }
-
-        @keyframes hero-bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-8px); }
-        }
-
         @keyframes hero-blink {
           50% { opacity: 0; }
         }
@@ -632,54 +585,13 @@ const Hero = () => {
             margin: 0 auto;
           }
 
-          .hero-orb {
-            width: min(310px, 68vw);
-            height: min(310px, 68vw);
-          }
-
-          .hero-core {
-            width: 66%;
-            height: 66%;
+          .hero-orb .avatar-wrap {
+            width: min(320px, 70vw);
           }
 
           .tech-card {
-            padding: 0.55rem 0.7rem;
-            font-size: 0.7rem;
-          }
-
-          .hero-orb .tech-card:nth-of-type(5) {
-            top: 0 !important;
-            left: 8px !important;
-          }
-
-          .hero-orb .tech-card:nth-of-type(6) {
-            top: 18% !important;
-            right: 0 !important;
-          }
-
-          .hero-orb .tech-card:nth-of-type(7) {
-            top: 50% !important;
-            left: 0 !important;
-          }
-
-          .hero-orb .tech-card:nth-of-type(8) {
-            top: 50% !important;
-            right: 0 !important;
-          }
-
-          .hero-orb .tech-card:nth-of-type(9) {
-            bottom: 18% !important;
-            left: 0 !important;
-          }
-
-          .hero-orb .tech-card:nth-of-type(10) {
-            bottom: 15% !important;
-            right: 0 !important;
-          }
-
-          .hero-orb .tech-card:nth-of-type(11) {
-            bottom: 0 !important;
-            left: 50% !important;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.72rem;
           }
         }
 
@@ -713,24 +625,14 @@ const Hero = () => {
             width: 100%;
           }
 
-          .hero-orb {
-            width: min(300px, 78vw);
-            height: min(300px, 78vw);
-          }
-
-          .hero-core {
-            width: 66%;
-            height: 66%;
-          }
-
-          .hero-ring-inner {
-            inset: 18px;
+          .hero-orb .avatar-wrap {
+            width: min(290px, 78vw);
           }
 
           .tech-card {
             gap: 0.35rem;
-            padding: 0.5rem 0.6rem;
-            font-size: 0.68rem;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.66rem;
           }
 
           .tech-card-icon {
@@ -782,8 +684,6 @@ const Hero = () => {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .hero-ring,
-          .hero-core-image,
           .name-letter,
           .hero-cursor {
             animation-duration: 0.01ms !important;
