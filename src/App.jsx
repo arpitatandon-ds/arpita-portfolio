@@ -9,6 +9,7 @@ import Achievements from "./components/Achievements";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import Intro from "./components/Intro";
+import BackToTop from "./components/BackToTop";
 import { useState } from "react";
 
 
@@ -49,6 +50,7 @@ return(
 </main>
 
 <Footer/>
+<BackToTop/>
 </>
 )}
 

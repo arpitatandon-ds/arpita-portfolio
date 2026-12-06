@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   SiPython,
   SiCplusplus,
@@ -35,6 +36,7 @@ import {
 const categories = [
   {
     title: "Programming Languages",
+    short: "Languages",
     icon: Code2,
     accent: "#00f5d4",
     skills: [
@@ -46,6 +48,7 @@ const categories = [
   },
   {
     title: "AI / ML",
+    short: "AI / ML",
     icon: Brain,
     accent: "#a78bfa",
     skills: [
@@ -57,6 +60,7 @@ const categories = [
   },
   {
     title: "Data & Visualization",
+    short: "Data",
     icon: BarChart3,
     accent: "#fbbf24",
     skills: [
@@ -68,6 +72,7 @@ const categories = [
   },
   {
     title: "Tools & Platforms",
+    short: "Tools",
     icon: Wrench,
     accent: "#60a5fa",
     skills: [
@@ -79,6 +84,7 @@ const categories = [
   },
   {
     title: "Backend Development",
+    short: "Backend",
     icon: Server,
     accent: "#34d399",
     skills: [
@@ -90,6 +96,7 @@ const categories = [
   },
   {
     title: "Web Technologies",
+    short: "Web",
     icon: Globe,
     accent: "#f472b6",
     skills: [
@@ -123,6 +130,15 @@ const coreSkills = CORE.map((name) => allSkills.find((s) => s.name === name));
 const totalSkills = allSkills.length;
 
 const Skills = () => {
+  // phone layout: one filterable cloud instead of six tall cards
+  const [mobileCat, setMobileCat] = useState("All");
+  const cloud =
+    mobileCat === "All"
+      ? allSkills
+      : allSkills.filter(
+          (s) => categories.find((c) => c.short === mobileCat)?.skills.some((x) => x.name === s.name)
+        );
+
   return (
     <section id="skills" className="skills-section">
       <div className="skills-container">
@@ -156,6 +172,49 @@ const Skills = () => {
               </span>
             ))}
           </div>
+        </div>
+
+        {/* Phone layout */}
+        <div className="skills-mobile">
+          <div className="skills-chips" role="tablist" aria-label="Skill categories">
+            {["All", ...categories.map((c) => c.short)].map((name) => {
+              const cat = categories.find((c) => c.short === name);
+              const on = mobileCat === name;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  className={`skills-chip-tab ${on ? "is-on" : ""}`}
+                  style={{ "--accent": cat ? cat.accent : "#00f5d4" }}
+                  onClick={() => setMobileCat(name)}
+                >
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+
+          <motion.div layout className="skills-cloud">
+            <AnimatePresence mode="popLayout">
+              {cloud.map(({ name, icon: Icon, accent }) => (
+                <motion.span
+                  layout
+                  key={name}
+                  className="cloud-pill"
+                  style={{ "--accent": accent }}
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <Icon />
+                  {name}
+                </motion.span>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </div>
 
         <div className="skills-grid">
@@ -381,10 +440,56 @@ const Skills = () => {
           overflow-wrap: anywhere;
         }
 
+        /* ---------- phone: compact filterable cloud ---------- */
+        .skills-mobile { display: none; }
+        .skills-chips {
+          display: flex;
+          gap: 0.5rem;
+          margin: 0 -1.1rem 1.1rem;
+          padding: 0.15rem 1.1rem 0.4rem;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .skills-chips::-webkit-scrollbar { display: none; }
+        .skills-chip-tab {
+          flex: 0 0 auto;
+          padding: 0.45rem 0.95rem;
+          color: #9ca3af;
+          font-size: 0.82rem;
+          font-weight: 600;
+          white-space: nowrap;
+          border: 1px solid rgba(148,163,184,0.22);
+          border-radius: 9999px;
+          background: rgba(11,21,20,0.7);
+          cursor: pointer;
+          transition: all 0.25s ease;
+        }
+        .skills-chip-tab.is-on {
+          color: #05080a;
+          border-color: transparent;
+          background: var(--accent);
+          box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent);
+        }
+        .skills-cloud { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+        .cloud-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          padding: 0.5rem 0.85rem;
+          color: #e5e7eb;
+          font-size: 0.82rem;
+          font-weight: 500;
+          border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+          border-radius: 9999px;
+          background: color-mix(in srgb, var(--accent) 9%, #0b1010);
+        }
+        .cloud-pill svg { color: var(--accent); font-size: 1rem; flex-shrink: 0; }
+
         @media (max-width: 680px) {
           .skills-section { padding: 2rem 1.1rem; }
-          .skills-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-          .skills-tiles { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+          .skills-grid, .skills-marquee { display: none; }
+          .skills-mobile { display: block; }
+          .skills-heading { margin-bottom: 1.25rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {

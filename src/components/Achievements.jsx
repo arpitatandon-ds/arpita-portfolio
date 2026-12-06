@@ -1,4 +1,6 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import XTechnica from "../assets/Certificates/X-Technica_Hackathon.jpg";
 import Padmavyuh from "../assets/Certificates/Padmavyuh_Hackathon.jpg";
 import RecentTech from "../assets/Certificates/RecentEmergingTechno_Volunteer.jpg";
@@ -52,6 +54,7 @@ const achievements = [
 ];
 
 const Achievements = () => {
+  const [open, setOpen] = useState(0);
   return (
     <section
       id="achievements"
@@ -89,6 +92,7 @@ const Achievements = () => {
         </motion.div>
 
         <div
+          className="ach-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
@@ -143,7 +147,89 @@ const Achievements = () => {
             </motion.article>
           ))}
         </div>
+
+        {/* phone: compact accordion */}
+        <div className="ach-list">
+          {achievements.map((item, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={item.title} className={`ach-row ${isOpen ? "is-open" : ""}`}>
+                <button
+                  type="button"
+                  className="ach-row-head"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? -1 : i)}
+                >
+                  <span className="ach-idx">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="ach-main">
+                    <span className={`ach-chip t-${item.tag.toLowerCase()}`}>{item.tag}</span>
+                    <span className="ach-title">{item.title}</span>
+                  </span>
+                  <ChevronDown size={18} className="ach-chev" />
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      className="ach-detail"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      <p className="ach-org">{item.organization}</p>
+                      <p className="ach-role">{item.role}</p>
+                      <a href={item.certificateUrl} target="_blank" rel="noopener noreferrer">
+                        View Certificate ↗
+                      </a>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
       </div>
+      <style>{`
+        .ach-list { display: none; }
+        @media (max-width: 640px) {
+          .ach-grid { display: none !important; }
+          .ach-list { display: flex; flex-direction: column; gap: 0.6rem; }
+          .ach-row {
+            border-radius: 12px;
+            background: linear-gradient(145deg, #0b1514, #080d0d);
+            border: 1px solid rgba(0,245,212,0.14);
+            overflow: hidden;
+            transition: border-color .25s ease;
+          }
+          .ach-row.is-open { border-color: rgba(0,245,212,0.5); }
+          .ach-row-head {
+            display: flex; align-items: center; gap: 0.8rem; width: 100%;
+            padding: 0.8rem 0.9rem; text-align: left; color: #fff;
+            background: none; border: none; cursor: pointer;
+          }
+          .ach-idx { color: #00F5D4; font-family: monospace; font-size: 1.05rem; font-weight: 700; opacity: .8; }
+          .ach-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+          .ach-chip {
+            align-self: flex-start; padding: 0.1rem 0.5rem; font-family: monospace;
+            font-size: 0.6rem; letter-spacing: .1em; text-transform: uppercase;
+            border-radius: 9999px; border: 1px solid currentColor;
+          }
+          .ach-chip.t-hackathon { color: #00F5D4; }
+          .ach-chip.t-event { color: #a78bfa; }
+          .ach-chip.t-award { color: #fbbf24; }
+          .ach-title {
+            font-size: 0.92rem; font-weight: 600; line-height: 1.35;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+          }
+          .ach-row.is-open .ach-title { -webkit-line-clamp: unset; display: block; }
+          .ach-chev { color: #00F5D4; flex-shrink: 0; transition: transform .25s ease; }
+          .ach-row.is-open .ach-chev { transform: rotate(180deg); }
+          .ach-detail { padding: 0 0.9rem 0.9rem 2.8rem; overflow: hidden; }
+          .ach-org { margin: 0 0 0.3rem; color: #9ca3af; font-size: 0.82rem; line-height: 1.55; }
+          .ach-role { margin: 0 0 0.7rem; color: #b7c5c3; font-size: 0.78rem; line-height: 1.55; }
+          .ach-detail a { color: #00F5D4; font-family: monospace; font-size: 0.8rem; text-decoration: none; }
+        }
+      `}</style>
     </section>
   );
 };

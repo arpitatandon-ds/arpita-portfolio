@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Briefcase, GraduationCap, CheckCircle2 } from "lucide-react";
 
@@ -41,12 +42,6 @@ const also = [
     text: "Taught computer subjects to students of different departments, including BBA and MSc Forensic Science.",
   },
   {
-    duration: "May 2025 — Jun 2025",
-    role: "Intern",
-    company: "Yuva",
-    text: "Worked on Python tasks during a short internship.",
-  },
-  {
     duration: "Feb 2024 — Apr 2024",
     role: "Computer Teacher",
     company: "Mother Miracle School",
@@ -54,7 +49,13 @@ const also = [
   },
 ];
 
+const SHOWN_ON_PHONE = 3;
+
 const Experience = () => {
+  // On phones only the first 3 bullets show; the rest open with a button.
+  const [open, setOpen] = useState({});
+  const toggle = (key) => setOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+
   return (
     <section id="experience" className="exp-section">
       <div className="exp-container">
@@ -76,7 +77,7 @@ const Experience = () => {
           {roles.map((exp, index) => (
             <motion.article
               key={exp.role + exp.duration}
-              className="exp-card"
+              className={`exp-card ${open[exp.role + exp.duration] ? "is-open" : ""}`}
               initial={{ opacity: 0, x: -24 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: index * 0.08 }}
@@ -99,13 +100,26 @@ const Experience = () => {
               </div>
 
               <ul className="exp-points">
-                {exp.points.map((point) => (
-                  <li key={point}>
+                {exp.points.map((point, i) => (
+                  <li key={point} className={i >= SHOWN_ON_PHONE ? "exp-extra" : undefined}>
                     <CheckCircle2 size={16} />
                     <span>{point}</span>
                   </li>
                 ))}
               </ul>
+
+              {exp.points.length > SHOWN_ON_PHONE && (
+                <button
+                  type="button"
+                  className="exp-more"
+                  onClick={() => toggle(exp.role + exp.duration)}
+                  aria-expanded={Boolean(open[exp.role + exp.duration])}
+                >
+                  {open[exp.role + exp.duration]
+                    ? "Show less"
+                    : `Show ${exp.points.length - SHOWN_ON_PHONE} more`}
+                </button>
+              )}
 
               <div className="exp-tech">
                 {exp.tech.map((t) => (
@@ -298,7 +312,7 @@ const Experience = () => {
         .exp-also-head h3 { margin: 0; color: #e5e7eb; font-size: 1.1rem; font-weight: 700; }
         .exp-also {
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 1rem;
         }
         .exp-mini {
@@ -313,10 +327,27 @@ const Experience = () => {
         .exp-mini .exp-company { margin-top: 0.2rem; }
         .exp-mini-text { margin: 0.7rem 0 0; color: #9ca3af; font-size: 0.85rem; line-height: 1.6; }
 
+        .exp-more {
+          display: none;
+          margin-top: 0.9rem;
+          padding: 0.35rem 0.9rem;
+          color: #00f5d4;
+          font-size: 0.8rem;
+          font-weight: 600;
+          border: 1px solid rgba(0,245,212,0.3);
+          border-radius: 9999px;
+          background: rgba(0,245,212,0.06);
+          cursor: pointer;
+        }
+
         @media (max-width: 800px) {
           .exp-also { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 640px) {
+          .exp-points li.exp-extra { display: none; }
+          .exp-card.is-open .exp-points li.exp-extra { display: flex; }
+          .exp-more { display: inline-flex; }
+          .exp-also { grid-template-columns: minmax(0, 1fr); }
           .exp-timeline { padding-left: 1.6rem; }
           .exp-dot { left: -1.6rem; }
           .exp-card { padding: 1.2rem; }

@@ -1,4 +1,3 @@
-import { ArrowUp } from "lucide-react";
 import { motion } from "framer-motion";
 
 const navLinks = [
@@ -65,9 +64,6 @@ const Footer = () => {
           <p className="footer-built">
             Built with React, Tailwind CSS &amp; Framer Motion
           </p>
-          <a className="footer-back-top" href="#home" aria-label="Back to top">
-            Back to top <span aria-hidden="true"><ArrowUp size={16} /></span>
-          </a>
         </div>
       </div>
 
@@ -202,22 +198,6 @@ const Footer = () => {
           line-height: 1.7;
         }
         .footer-built { text-align: center; }
-        .footer-back-top {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.45rem;
-          flex-shrink: 0;
-          padding: 0.45rem 0.9rem;
-          color: #9ca3af;
-          font-family: monospace;
-          font-size: 0.78rem;
-          text-decoration: none;
-          border: 1px solid rgba(0,245,212,0.2);
-          border-radius: 9999px;
-          transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-        }
-        .footer-back-top span { display: inline-flex; color: #00f5d4; }
-        .footer-back-top:hover { color: #00f5d4; border-color: rgba(0,245,212,0.55); transform: translateY(-2px); }
 
         @media (max-width: 900px) {
           .footer-grid { grid-template-columns: minmax(0, 1fr); }
@@ -229,7 +209,7 @@ const Footer = () => {
         }
         @media (prefers-reduced-motion: reduce) {
           .footer-status-dot { animation: none; }
-          .footer-nav a, .footer-back-top { transition: none; }
+          .footer-nav a { transition: none; }
         }
       `}</style>
     </footer>
